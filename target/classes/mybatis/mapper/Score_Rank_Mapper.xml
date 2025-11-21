@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="cn.nichenyang.websocketchat.Mapper.Score_Rank_Mapper">
+    <select id="listAll" resultType="cn.nichenyang.websocketchat.Entity.Score_Rank" parameterType="cn.nichenyang.websocketchat.Entity.Score_Rank">
+        select *
+        from practice_question_score_rank
+        where sr_subject = #{sr_subject}
+        order by sr_score desc
+            limit 20
+    </select>
+
+
+    <insert id="insert" parameterType="cn.nichenyang.websocketchat.Entity.Score_Rank" useGeneratedKeys="true" keyProperty="sr_id">
+        INSERT INTO practice_question_score_rank(sr_subject, sr_use_time, sr_score, sr_start_time, sr_uid)
+        VALUES (#{sr_subject}, #{sr_use_time}, #{sr_score}, #{sr_start_time}, #{sr_uid})
+    </insert>
+
+    <select id="getLastInsertId" resultType="Long">
+        SELECT last_insert_rowid()
+    </select>
+    <select id="getRank" resultType="int" parameterType="cn.nichenyang.websocketchat.Entity.Score_Rank">
+        select rank from (
+                             select sr_id,
+                                    RANK() over (order by sr_score desc) as rank
+                             from practice_question_score_rank where sr_subject=#{sr_subject}
+                         ) ranked_scores
+        where sr_id = #{sr_id}
+    </select>
+</mapper>

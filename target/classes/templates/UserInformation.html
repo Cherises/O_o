@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>用户信息</title>
+
+    <style>
+        .mainDiv{
+            background-color: dodgerblue;
+            display: flex;
+        }
+        .logoImg{
+            width: 200px;
+            height: auto;
+            border-radius: 50%;
+        }
+        .infoDiv{
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+      <div>
+        Account <input id="account"> <br />
+        Password <input id="password"> <br />
+        <button onclick="login()">登录</button>
+      </div>
+
+    <div class="mainDiv">
+      <div>
+        <img id="logo" class="logoImg">
+          <input id="changeLogoInput" type="file" style="display: none">
+          <button id="changeLogoButton">更换头像</button>
+      </div>
+      <div class="infoDiv">
+        <h1 id="name">名字</h1>
+          <label id="uid">UID</label>
+        <label id="resume">简介</label>
+      </div>
+    </div>
+
+    <script src="/jquery3.1.1.js"></script>
+    <script>
+        function login() {
+            var account = $("#account").val()
+            var password = $("#password").val()
+
+            $.ajax({
+                url:'/user/get/',
+                type:'POST',
+                dataType:'JSON',
+                data:JSON.stringify({
+                    uid:account,
+                    password:password
+                }),
+                contentType:'application/json',
+                success:function (response){
+                    if (response.status===0){
+                        alert(response.resume)
+                    } else {
+                        document.getElementById('logo').src=response.logo;
+                        document.getElementById('uid').innerText=response.uid;
+                        document.getElementById('name').innerText=response.name;
+                        document.getElementById('resume').innerText=response.resume;
+                    }
+                }
+            });
+
+        }
+
+        $(document).ready(function (){
+            $('#changeLogoButton').click(function (){
+                $('#changeLogoInput').click();
+            });
+
+            $('#changeLogoInput').change(function (){
+                const fileInput = $('#changeLogoInput')[0];
+                var file = fileInput.files[0];
+                var fileSizeInMB = file.size / (1024 * 1024); // 将文件大小转换为MB
+
+                if (fileSizeInMB > 2) {
+                    alert("图片大小超过2MB，不能发送。");
+                    return;
+                }
+
+
+
+
+                const formData= new FormData();
+                formData.append('file',fileInput.files[0]);
+                // var formData = new formData();
+                // formData.append('file',$('#fileInput')[0].files[0]);
+
+                //定义1为更新Logo图片
+                //2为用户信息，但是用户信息先不开放更改。
+                $.ajax({
+                    url: "/uploadFile/",
+                    type: "POST",
+                    data: formData,
+                    dataType: "json",
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        $.ajax({
+                            url:'/user/update/',
+                            type:'POST',
+                            dataType:'JSON',
+                            data:JSON.stringify({
+                                uid:$("#account").val(),
+                                password:$("#password").val(),
+                                logo:response.messageValue,
+                                status:1
+                            }),
+                            contentType:'application/json',
+                            success:function (response){
+                                if (response.status === 0){
+                                    alert(response.resume)
+                                } else {
+                                    alert(response.resume)
+                                    document.getElementById("logo").src=response.logo;
+                                }
+
+                                //在这里获取是否成功更改Logo地址，如果更改完成之后再进行本地Logo设置。
+                            }
+                        });
+
+                    },
+                    error:function (error){
+                        alert("图片上传失败")
+                    }
+
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>

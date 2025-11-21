@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+    <mapper namespace="cn.nichenyang.websocketchat.Mapper.PhrasesMapper">
+<!--    void addPhrases(Phrases phrases);-->
+<!--    List<Phrases> listPhrases();-->
+<!--    Phrases getPhraseById(Integer p_id);-->
+
+
+    <insert id="addPhrases" parameterType="cn.nichenyang.websocketchat.Entity.Phrases">
+        insert into phrases(p_english,p_chinese,p_analysis,p_type,p_key)
+        values (#{p_english},#{p_chinese},#{p_analysis},#{p_type},#{p_key})
+    </insert>
+
+    <select id="listPhrases" resultType="cn.nichenyang.websocketchat.Entity.Phrases">
+        select * from phrases
+        order by
+            case when p_key = 1 then 0 else 1 end,  -- Prioritize rows with p_key = 1
+            RANDOM()  -- Randomize the rest
+    </select>
+
+
+    <select id="getPhrasesById" resultType="cn.nichenyang.websocketchat.Entity.Phrases" parameterType="int">
+        select * from phrases where p_id=#{p_id}
+    </select>
+
+    <update id="changeKey" parameterType="cn.nichenyang.websocketchat.Entity.Phrases">
+        update phrases set p_key=#{p_key} where p_id=#{p_id}
+    </update>
+</mapper>

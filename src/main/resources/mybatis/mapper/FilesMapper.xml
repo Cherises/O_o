@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.nichenyang.websocketchat.Mapper.FilesMapper">
+    <select id="list" resultType="cn.nichenyang.websocketchat.Entity.Files">
+        select * from files
+            <where>
+        <if test="name!=null">
+            name like "%"#{name}"%"
+        </if>
+        </where>
+    </select>
+    <select id="getFile" parameterType="int">
+        select * from files where fid=#{fid}
+    </select>
+
+    <select id="updateFile" parameterType="cn.nichenyang.websocketchat.Entity.Files">
+        update files set name=#{name},path=#{path},type=#{type} where fid=#{fid}
+    </select>
+
+    <insert id="addFile" parameterType="cn.nichenyang.websocketchat.Entity.Files">
+        insert into files(name,path,type) values(#{name},#{path},#{type})
+    </insert>
+
+    <delete id="deleteFile" parameterType="int">
+        delete from files where fid=#{fid}
+    </delete>
+    <delete id="deleteAllFile" >
+        delete from files
+    </delete>
+</mapper>

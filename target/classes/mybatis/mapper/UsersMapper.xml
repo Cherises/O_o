@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.nichenyang.websocketchat.Mapper.UsersMapper">
+<!--    <resultMap id="" type="">-->
+
+<!--    </resultMap>-->
+
+    <select id="checkPasswordByUid" resultType="int">
+            select COUNT(uid) from users where uid=#{uid} and password=#{password}
+    </select>
+    <select id="getInfoByUid" resultType="cn.nichenyang.websocketchat.Entity.Users">
+        select uid,name,resume,status,logo,type,ban,ban_remark from users where uid=#{uid}
+    </select>
+    <select id="getUserType" parameterType="int" resultType="String">
+        select type from users where uid=#{uid}
+    </select>
+
+    <update id="statusReduce" parameterType="int">
+        update users set status=status-1 where uid=#{uid}
+    </update>
+    <update id="updateStatusByUid" parameterType="int">
+        update users set status=3 where uid=#{uid}
+    </update>
+    <select id="getStatusByUid" resultType="int">
+        select status from users where uid=#{uid}
+    </select>
+    <update id="changeLogoByUser" parameterType="cn.nichenyang.websocketchat.Entity.Users">
+        update users set logo=#{logo} where uid=#{uid}
+    </update>
+
+    <select id="addUser" parameterType="cn.nichenyang.websocketchat.Entity.Users">
+        insert into users(name,password,resume,status,logo,type,ban,ban_remark)
+        values(#{name},#{password},#{resume},#{status},#{logo},#{type},#{ban},#{ban_remark})
+    </select>
+    <select id="getLastInsertId" resultType="Long">
+        SELECT last_insert_rowid()
+    </select>
+    <select id="updateUser" parameterType="cn.nichenyang.websocketchat.Entity.Users">
+        update users
+        <set>
+            name = #{name},
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+            resume = #{resume},
+            status = #{status},
+            logo = #{logo},
+            type = #{type},
+            ban = #{ban},
+            ban_remark = #{ban_remark}
+        </set>
+        where uid = #{uid}
+    </select>
+    <select id="list" resultType="cn.nichenyang.websocketchat.Entity.Users">
+        select * from users
+    </select>
+
+    <delete id="deleteUser" parameterType="int">
+        delete from users where uid=#{uid}
+    </delete>
+
+    <select id="getLoginStatusSettings" resultType="int">
+        select login_status from configure
+    </select>
+    <select id="getLoginNotificationSettings" resultType="String">
+        select login_notification from configure
+    </select>
+    <update id="setLoginStatusSettings" parameterType="int">
+        update configure set login_status=#{login_status}
+    </update>
+    <update id="setLoginNotificationSettings" parameterType="String">
+        update configure set login_notification=#{login_notification}
+    </update>
+</mapper>

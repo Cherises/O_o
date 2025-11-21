@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.nichenyang.websocketchat.Mapper.StatisticMapper">
+    <select id="getActiveUsers" resultType="int">
+        select active_users from configure
+    </select>
+
+    <select id="plusActiveUsers">
+        update configure set active_users=active_users+1
+    </select>
+
+    <select id="getCommentCount" resultType="int">
+        select count(*) from comment
+    </select>
+
+    <select id="getArticleCount" resultType="int">
+        select count(*) from article
+    </select>
+
+    <select id="getNoteCount" resultType="int">
+        select count(*) from note
+    </select>
+
+    <select id="getQuestionCount" resultType="int">
+        select count(*) from practice_questions
+    </select>
+
+</mapper>

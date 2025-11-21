@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="cn.nichenyang.websocketchat.Mapper.PracticeQuestionMapper">
+
+
+    <select id="getQuestionByID" parameterType="int" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        select * from practice_questions where p_id=#{p_id}
+    </select>
+    <update id="updateQuestionByID" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        UPDATE practice_questions
+        <set>
+            <if test="p_subjects != null">p_subjects = #{p_subjects},</if>
+            <if test="p_type != null">p_type = #{p_type},</if>
+            <if test="p_question != null">p_question = #{p_question},</if>
+            <if test="p_option_a != null">p_option_a = #{p_option_a},</if>
+            <if test="p_option_b != null">p_option_b = #{p_option_b},</if>
+            <if test="p_option_c != null">p_option_c = #{p_option_c},</if>
+            <if test="p_option_d != null">p_option_d = #{p_option_d},</if>
+            <if test="p_option_e != null">p_option_e = #{p_option_e},</if>
+            <if test="p_option_f != null">p_option_f = #{p_option_f},</if>
+            <if test="p_option_g != null">p_option_g = #{p_option_g},</if>
+            <if test="p_answer != null">p_answer = #{p_answer},</if>
+            <if test="p_explanation != null">p_explanation = #{p_explanation},</if>
+            <if test="p_chapter != null">p_chapter = #{p_chapter},</if>
+        </set>
+        WHERE p_id = #{p_id};
+    </update>
+
+    <delete id="deleteQuestionByID" parameterType="int">
+        delete from practice_questions where p_id=#{p_id}
+    </delete>
+
+    <insert id="insertPracticeQuestion" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        INSERT INTO practice_questions (
+            p_subjects, p_type, p_question, p_option_a, p_option_b, p_option_c,
+            p_option_d, p_option_e, p_option_f, p_option_g, p_answer,
+            p_explanation, p_chapter
+        ) VALUES (
+                     #{p_subjects}, #{p_type}, #{p_question},
+                     #{p_option_a}, #{p_option_b}, #{p_option_c},
+                     #{p_option_d}, #{p_option_e}, #{p_option_f},
+                     #{p_option_g}, #{p_answer}, #{p_explanation}, #{p_chapter}
+                 )
+    </insert>
+
+    <select id="listPracticeQuestion"
+            parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion"
+            resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT
+        p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+        p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+        p_answer, p_explanation, p_chapter
+        FROM
+        practice_questions
+        <where>
+            <!-- 判断 p_question 不为空时加入条件 -->
+            <if test="p_question != null and p_question != ''">
+                p_question like '%' || #{p_question} || '%'
+            </if>
+            <!-- 判断 p_subjects 不为空时加入条件 -->
+            <if test="p_subjects != null and p_subjects != ''">
+                AND p_subjects = #{p_subjects}
+            </if>
+        </where>
+        ORDER BY
+        p_id
+    </select>
+
+    <select id="listCollectedPracticeQuestion"
+            resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT
+        pq.p_id, pq.p_subjects, pq.p_type, pq.p_question,
+        pq.p_option_a, pq.p_option_b, pq.p_option_c, pq.p_option_d,
+        pq.p_option_e, pq.p_option_f, pq.p_option_g,
+        pq.p_answer, pq.p_explanation, pq.p_chapter
+        FROM
+        practice_questions pq
+        JOIN
+        practice_question_user_collect c ON pq.p_id = c.uc_pid
+        <where>
+            c.uc_uid = #{uid}
+            <if test="practiceQuestion.p_subjects != null and practiceQuestion.p_subjects != ''">
+                AND pq.p_subjects = #{practiceQuestion.p_subjects}
+            </if>
+            <if test="practiceQuestion.p_question != null and practiceQuestion.p_question != ''">
+                AND pq.p_question LIKE '%' || #{practiceQuestion.p_question} || '%'
+            </if>
+        </where>
+        ORDER BY
+        pq.p_id
+    </select>
+
+    <insert id="insertCollect">
+        INSERT INTO practice_question_user_collect (uc_uid, uc_pid)
+        VALUES (#{uid}, #{pid})
+    </insert>
+
+    <delete id="deleteCollect">
+        DELETE FROM practice_question_user_collect
+        WHERE uc_uid = #{uid} AND uc_pid = #{pid}
+    </delete>
+
+    <select id="checkCollected" resultType="int">
+        SELECT COUNT(*) FROM practice_question_user_collect
+        WHERE uc_uid = #{uid} AND uc_pid = #{pid}
+    </select>
+
+
+
+
+    <select id="listPracticeQuestionRandom" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT
+            p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+            p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+            p_answer, p_explanation, p_chapter
+        FROM
+            practice_questions
+        WHERE
+            p_subjects = #{p_subjects}
+        ORDER BY
+            RANDOM()
+    </select>
+
+    <select id="listSubjects" resultType="String" parameterType="String">
+        SELECT p_subjects
+        FROM practice_questions
+        WHERE p_id IN (
+            SELECT MAX(p_id)
+            FROM practice_questions
+            WHERE p_subjects LIKE '%' || #{p_subjects} || '%'
+            GROUP BY p_subjects
+        )
+        ORDER BY p_id DESC
+    </select>
+    <select id="listQuestionRandomAndSimulate" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT * FROM (
+                          SELECT
+                              p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+                              p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+                              p_answer, p_explanation, p_chapter
+                          FROM
+                              practice_questions
+                          WHERE
+                              p_subjects = #{p_subjects} AND p_type = '单选'
+                          ORDER BY
+                              RANDOM()
+                              LIMIT 200
+                      ) AS single_choice
+        UNION ALL
+        SELECT * FROM (
+                          SELECT
+                              p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+                              p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+                              p_answer, p_explanation, p_chapter
+                          FROM
+                              practice_questions
+                          WHERE
+                              p_subjects = #{p_subjects} AND p_type = '多选'
+                          ORDER BY
+                              RANDOM()
+                              LIMIT 100
+                      ) AS multiple_choice
+        UNION ALL
+        SELECT * FROM (
+                          SELECT
+                              p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+                              p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+                              p_answer, p_explanation, p_chapter
+                          FROM
+                              practice_questions
+                          WHERE
+                              p_subjects = #{p_subjects} AND p_type = '判断'
+                          ORDER BY
+                              RANDOM()
+                              LIMIT 10
+                      ) AS true_false
+        UNION ALL
+        SELECT * FROM (
+                          SELECT
+                              p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+                              p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+                              p_answer, p_explanation, p_chapter
+                          FROM
+                              practice_questions
+                          WHERE
+                              p_subjects = #{p_subjects} AND p_type = '简答'
+                          ORDER BY
+                              RANDOM()
+                              LIMIT 3
+                      ) AS short_answer
+    </select>
+
+    <select id="getSubjectsSingleNumber" resultType="int" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT COUNT(*)
+        FROM practice_questions
+        WHERE p_subjects = #{p_subjects} AND p_type = '单选'
+    </select>
+    <select id="getSubjectsMultipleNumber" resultType="int" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT COUNT(*)
+        FROM practice_questions
+        WHERE p_subjects = #{p_subjects} AND p_type = '多选'
+    </select>
+    <select id="getSubjectsTrueFalseNumber" resultType="int" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT COUNT(*)
+        FROM practice_questions
+        WHERE p_subjects = #{p_subjects} AND p_type = '判断'
+    </select>
+    <select id="getSubjectsShortAnswerNumber" resultType="int" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT COUNT(*)
+        FROM practice_questions
+        WHERE p_subjects = #{p_subjects} AND p_type = '简答'
+    </select>
+
+    <select id="getSubjectsBlankAnswerNumber" resultType="int" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT COUNT(*)
+        FROM practice_questions
+        WHERE p_subjects = #{p_subjects} AND p_type = '填空'
+    </select>
+
+    <select id="getSingleQuestionWithLimit" parameterType="cn.nichenyang.websocketchat.Entity.SimulationEntity" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT
+            p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+            p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+            p_answer, p_explanation, p_chapter
+        FROM
+            practice_questions
+        WHERE
+            p_subjects = #{p_subjects}
+          AND p_type = '单选'
+        ORDER BY RANDOM()
+            LIMIT #{singleNumber}
+    </select>
+    <select id="getMultipleQuestionWithLimit" parameterType="cn.nichenyang.websocketchat.Entity.SimulationEntity" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT
+            p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+            p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+            p_answer, p_explanation, p_chapter
+        FROM
+            practice_questions
+        WHERE
+            p_subjects = #{p_subjects}
+          AND p_type = '多选'
+        ORDER BY RANDOM()
+            LIMIT #{multipleNumber}
+    </select>
+    <select id="getJudgeQuestionWithLimit" parameterType="cn.nichenyang.websocketchat.Entity.SimulationEntity" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT
+            p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+            p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+            p_answer, p_explanation, p_chapter
+        FROM
+            practice_questions
+        WHERE
+            p_subjects = #{p_subjects}
+          AND p_type = '判断'
+        ORDER BY RANDOM()
+            LIMIT #{judgeNumber}
+    </select>
+    <select id="getShortAnswerQuestionWithLimit" parameterType="cn.nichenyang.websocketchat.Entity.SimulationEntity" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT
+            p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+            p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+            p_answer, p_explanation, p_chapter
+        FROM
+            practice_questions
+        WHERE
+            p_subjects = #{p_subjects}
+          AND p_type = '简答'
+        ORDER BY RANDOM()
+            LIMIT #{shortAnswerNumber}
+    </select>
+
+    <select id="getBlankQuestionWithLimit" parameterType="cn.nichenyang.websocketchat.Entity.SimulationEntity" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        SELECT
+            p_id, p_subjects, p_type, p_question, p_option_a, p_option_b,
+            p_option_c, p_option_d, p_option_e, p_option_f, p_option_g,
+            p_answer, p_explanation, p_chapter
+        FROM
+            practice_questions
+        WHERE
+            p_subjects = #{p_subjects}
+          AND p_type = '填空'
+        ORDER BY RANDOM()
+            LIMIT #{blankNumber}
+    </select>
+
+
+    <select id="getLastInsertId" resultType="int">
+        SELECT last_insert_rowid()
+    </select>
+
+    <insert id="insertRecord" parameterType="cn.nichenyang.websocketchat.Entity.QuestionRecord">
+        INSERT INTO practice_question_record
+        (u_id, p_subject, qr_user_score, qr_total_score, qr_right_count,
+         qr_error_count, qr_start_time, qr_end_time, qr_status, qr_submit_time,
+         qr_single_score , qr_multiple_score , qr_judge_score,qr_short_score , qr_blank_score)
+        VALUES
+            (#{u_id}, #{p_subject}, #{qr_user_score}, #{qr_total_score},
+             #{qr_right_count}, #{qr_error_count}, #{qr_start_time},
+             #{qr_end_time}, #{qr_status}, #{qr_submit_time},
+             #{qr_single_score} , #{qr_multiple_score} , #{qr_judge_score},#{qr_short_score},#{qr_blank_score})
+    </insert>
+
+    <update id="updateRecord" parameterType="cn.nichenyang.websocketchat.Entity.QuestionRecord">
+        UPDATE practice_question_record
+        SET
+            qr_user_score = #{qr_user_score},
+            qr_right_count = #{qr_right_count},
+            qr_error_count = #{qr_error_count},
+            qr_submit_time = #{qr_submit_time},
+            qr_status = #{qr_status},
+            qr_is_analyzed = #{qr_is_analyzed},
+            qr_ai_summary = #{qr_ai_summary}
+        WHERE
+            qr_id = #{qr_id} AND u_id = #{u_id}
+    </update>
+
+    <insert id="insertRecordItem" parameterType="cn.nichenyang.websocketchat.Entity.QuestionRecordItem">
+        INSERT INTO practice_question_record_item (qr_id,p_id,u_id,q_answer,qri_user_answer,qri_is_correct,qri_get_score)
+        VALUES (#{qr_id},#{p_id},#{u_id},#{q_answer},#{qri_user_answer},#{qri_is_correct},#{qri_get_score})
+    </insert>
+
+    <update id="updateRecordItem" parameterType="cn.nichenyang.websocketchat.Entity.QuestionRecordItem">
+        UPDATE practice_question_record_item
+        SET
+            q_answer = #{q_answer},
+            qri_user_answer = #{qri_user_answer},
+            qri_is_correct = #{qri_is_correct},
+            qri_get_score = #{qri_get_score},
+            qri_comments = #{qri_comments}
+        WHERE
+            qr_id = #{qr_id} AND p_id = #{p_id} AND u_id = #{u_id}
+    </update>
+
+    <select id="getUserRecord" parameterType="int" resultType="cn.nichenyang.websocketchat.Entity.QuestionRecord">
+        select * from practice_question_record where u_id=#{u_id} order by qr_id desc
+    </select>
+
+    <select id="getUserRecordByQrIDAndUid" parameterType="cn.nichenyang.websocketchat.Entity.QuestionRecord"
+            resultType="cn.nichenyang.websocketchat.Entity.QuestionRecord">
+        select * from practice_question_record where u_id=#{u_id} and qr_id=#{qr_id}
+    </select>
+    <select id="getUserRecordItem" parameterType="cn.nichenyang.websocketchat.Entity.QuestionRecordItem">
+        select * from practice_question_record_item where qr_id=#{qr_id} and u_id=#{u_id}
+    </select>
+    <select id="getUserRecordItemForIncorrect" parameterType="cn.nichenyang.websocketchat.Entity.QuestionRecordItem">
+        select * from practice_question_record_item where qr_id=#{qr_id} and u_id=#{u_id} and qri_is_correct=0
+    </select>
+
+    <select id="getQuestionsWithoutExplanation" resultType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        select *
+        from practice_questions where (p_explanation = '' or p_explanation is null) and p_subjects=#{subject};
+    </select>
+    <update id="updateQuestionExplanation" parameterType="cn.nichenyang.websocketchat.Entity.PracticeQuestion">
+        UPDATE practice_questions SET p_explanation = #{p_explanation} WHERE p_id = #{p_id}
+    </update>
+</mapper>
